@@ -1,0 +1,2 @@
+qt610-private-targets-find_package.patch
+qt612-missing-qelapsedtimer-include.patch

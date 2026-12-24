@@ -1,3 +1,20 @@
+qcoro (0.10.0-1deepin5) unstable; urgency=medium
+
+  * fix: explicitly find_package Qt6 private components on Qt >= 6.10
+    (backport upstream ffbfc77), fixes configure with Qt 6.12.
+  * fix: add missing QElapsedTimer includes in tests (backport upstream
+    854a229), fixes build with Qt 6.12 tightened header hygiene.
+  * fix: update libqcoro6core0/libqcoro6dbus0/libqcoro6websockets0
+    symbols files for Qt 6.12 template instantiation drift; tag
+    Qt-internal template symbols (optional=templinst) so Qt 6.8 and
+    6.12 builds both pass dh_makeshlibs.
+  * Replace the libqt6websockets6-dev dependency with qt6-websockets-dev
+    in Build-Depends and in qcoro-qt6-dev Depends; the old binary package
+    name no longer exists with Qt 6.12 (only provided as a virtual
+    Provides by qt6-websockets-dev).
+
+ -- pengfeixx <63588879+pengfeixx@users.noreply.github.com>  Thu, 24 Dec 2026 10:30:00 +0800
+
 qcoro (0.10.0-1deepin4) unstable; urgency=medium
 
   * feat: add sw64 support.

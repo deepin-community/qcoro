@@ -1,0 +1,39 @@
+Description: Explicitly find_package Qt private components on Qt >= 6.10
+ Since Qt 6.10, private module targets such as Qt6::QmlPrivate and
+ Qt6::QuickPrivate are no longer created implicitly when the corresponding
+ public module is found; they live in separate CMake packages that must be
+ requested explicitly. qcoro_find_qt() filtered all *Private components out
+ of find_package(), so with Qt >= 6.10 configure failed with:
+ .
+   Target "QCoro6Qml" links to: Qt::QmlPrivate but the target was not found
+   Target "test-qcoroimageprovider" links to: Qt6::QuickPrivate but the
+   target was not found
+ .
+ Collect the *Private components and run an explicit
+ find_package(Qt6 REQUIRED COMPONENTS <...Private>) when building against
+ Qt >= 6.10. Qt5 and Qt < 6.10 paths are unchanged.
+ .
+ Backport of upstream commit ffbfc77 ("Fix build with Qt dev").
+Author: Vlad Zahorodnii <vlad.zahorodnii@kde.org>
+Origin: backport, https://github.com/danvratil/qcoro/commit/ffbfc770bb652ea9b94d34e7ec964efe01dde6fd
+Forwarded: not-needed
+Last-Update: 2026-12-24
+---
+--- a/cmake/QCoroFindQt.cmake
++++ b/cmake/QCoroFindQt.cmake
+@@ -18,5 +18,15 @@ macro(qcoro_find_qt)
+ 
+     find_package(Qt${ARGS_QT_VERSION} REQUIRED COMPONENTS ${REQUIRED_QT_COMPONENTS})
+ 
++    if ("${ARGS_QT_VERSION}" STREQUAL "6" AND Qt6_VERSION VERSION_GREATER_EQUAL "6.10.0")
++        list(APPEND REQUIRED_PRIVATE_QT_COMPONENTS "${ARGS_COMPONENTS}")
++        list(APPEND REQUIRED_PRIVATE_QT_COMPONENTS "${ARGS_QT${ARGS_QT_VERSION}_COMPONENTS}")
++        list(FILTER REQUIRED_PRIVATE_QT_COMPONENTS INCLUDE REGEX "Private$$")
++
++        if (REQUIRED_PRIVATE_QT_COMPONENTS)
++            find_package(Qt${ARGS_QT_VERSION} REQUIRED COMPONENTS ${REQUIRED_PRIVATE_QT_COMPONENTS})
++        endif()
++    endif()
++
+     set(${ARGS_FOUND_VER_VAR} ${ARGS_QT_VERSION})
+ endmacro()

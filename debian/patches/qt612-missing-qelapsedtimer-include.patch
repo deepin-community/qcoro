@@ -1,0 +1,37 @@
+Description: Add missing QElapsedTimer includes in tests
+ Qt 6.10+ tightened header hygiene: QElapsedTimer is no longer pulled in
+ transitively via the existing include chain of tests/qtimer.cpp and
+ tests/qcorotask.cpp, breaking the build with:
+ .
+   tests/qtimer.cpp:76:9: error: 'QElapsedTimer' was not declared in this scope
+   tests/qcorotask.cpp:554:9: error: 'QElapsedTimer' was not declared in this scope
+ .
+ QElapsedTimer has been public API since Qt 5, no version gating needed.
+ .
+ Backport of upstream commit 854a229 ("Add missing includes").
+Author: Nicolas Fella <nicolas.fella@gmx.de>
+Origin: backport, https://github.com/danvratil/qcoro/commit/854a2290e4c2151d95871d6a1dd3ca9099d89b58
+Forwarded: not-needed
+Last-Update: 2026-12-24
+---
+--- a/tests/qcorotask.cpp
++++ b/tests/qcorotask.cpp
+@@ -12,6 +12,7 @@
+ #include <QScopeGuard>
+ #include <QMetaObject>
+ #include <QTimer>
++#include <QElapsedTimer>
+ 
+ #include <chrono>
+ 
+--- a/tests/qtimer.cpp
++++ b/tests/qtimer.cpp
+@@ -8,6 +8,8 @@
+ 
+ #include <chrono>
+ 
++#include <QElapsedTimer>
++
+ using namespace std::chrono_literals;
+ 
+ class QCoroTimerTest : public QCoro::TestObject<QCoroTimerTest> {
